@@ -24,7 +24,7 @@
       --dim:#4a5568;
       --muted:#93a0b8;
       --bdr:rgba(255,255,255,0.07);
-      --sb:260px;
+      --sb:340px;
     }
 
     /* ── FULL-WIDTH OUTER ── */
@@ -126,6 +126,10 @@
     .sb-ql:hover{color:var(--green);border-color:var(--gnb);background:var(--gn)}
     .sb-ql span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .sb-qd{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+    /* live market boxes */
+    .mk{border-radius:10px;overflow:hidden;border:1px solid var(--bdr);background:var(--card);margin-bottom:6px}
+    .mk .tradingview-widget-container{min-height:100px}
 
     /* ── MAIN ── */
     .main{
@@ -321,6 +325,7 @@
     @media(max-width:1080px){.grid{grid-template-columns:repeat(4,1fr)}}
     @media(max-width:820px){.grid{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:640px){
+      :root{--sb:min(340px,88vw)}
       .sidebar{position:fixed;top:0;left:0;height:100vh;z-index:300}
       .sidebar.closed{transform:translateX(calc(-1 * var(--sb)));width:var(--sb);min-width:var(--sb);opacity:1;border-right:1px solid rgba(250,204,21,0.10)}
       .sbt{position:fixed;left:var(--sb)}
@@ -397,6 +402,10 @@
      
           
     </div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-stitle">Live Markets</div>
+    <div id="sbMarkets"></div>
   </div>
   <div class="sb-sec">
     <div class="sb-stitle">Advertisement</div>
@@ -800,6 +809,22 @@ function toast(msg){
   var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
   clearTimeout(tTmr);tTmr=setTimeout(function(){t.classList.remove('show');},2800);
 }
+
+// ─── LIVE MARKETS (5 auto-updating price boxes) ───
+(function(){
+  var mk=document.getElementById('sbMarkets');
+  ['TVC:GOLD','TVC:SILVER','TVC:USOIL','TVC:UKOIL','FX_IDC:USDINR'].forEach(function(sym){
+    var box=document.createElement('div');box.className='mk';
+    var w=document.createElement('div');w.className='tradingview-widget-container';
+    var inner=document.createElement('div');inner.className='tradingview-widget-container__widget';
+    w.appendChild(inner);
+    var s=document.createElement('script');
+    s.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
+    s.async=true;
+    s.innerHTML=JSON.stringify({symbol:sym,width:'100%',colorTheme:'dark',isTransparent:true,locale:'en'});
+    w.appendChild(s);box.appendChild(w);mk.appendChild(box);
+  });
+})();
 
 // ─── INIT ───
 renderAll();
